@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>العميد — نظام إدارة المهام والمراسلات</title>
+  <meta name="theme-color" content="#00e5ff" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-main: #070d19;
+      --bg-card: #0e172a;
+      --bg-elevated: #142038;
+      --bg-input: #091120;
+      --border-subtle: rgba(0, 229, 255, 0.18);
+      --border-strong: rgba(57, 255, 20, 0.35);
+      --text-main: #f1f7ff;
+      --text-muted: #93a8c7;
+      --neon-blue: #00e5ff;
+      --neon-blue-glow: rgba(0, 229, 255, 0.25);
+      --neon-green: #39ff14;
+      --neon-green-glow: rgba(57, 255, 20, 0.22);
+      --warning: #ffb703;
+      --danger: #ff4d6d;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(0, 229, 255, 0.08), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(57, 255, 20, 0.07), transparent 40%),
+                  var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 13, 25, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
+      color: #050a14;
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px var(--neon-blue-glow);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--neon-blue);
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--neon-green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--neon-blue);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+    }
+
+    .sync-badge.online {
+      background: rgba(57, 255, 20, 0.14);
+      color: var(--neon-green);
+      border-color: rgba(57, 255, 20, 0.35);
+    }
+
+    .sync-badge.error {
+      background: rgba(255, 77, 109, 0.14);
+      color: var(--danger);
+      border-color: rgba(255, 77, 109, 0.45);
+    }
+
+    .active-user-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+    }
+
+    .active-user-box select {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      outline: none;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 22px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--neon-blue), var(--neon-green));
+      box-shadow: 0 0 10px var(--neon-green-glow);
+    }
+
+    /* Cards & Inputs */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-neon-green {
+      border-color: var(--border-strong);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 16px rgba(57, 255, 20, 0.08);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 0 3px var(--neon-blue-glow);
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-blue {
+      background: var(--neon-blue);
+      color: #04101c;
+      box-shadow: 0 0 14px var(--neon-blue-glow);
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-green {
+      background: var(--neon-green);
+      color: #061405;
+      box-shadow: 0 0 14px var(--neon-green-glow);
+    }
+
+    .btn-green:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-blue {
+      background: transparent;
+      color: var(--neon-blue);
+      border-color: var(--neon-blue);
+    }
+
+    .btn-outline-blue:hover:not(:disabled) {
+      background: rgba(0, 229, 255, 0.12);
+    }
+
+    .btn-outline-green {
+      background: transparent;
+      color: var(--neon-green);
+      border-color: var(--neon-green);
+    }
+
+    .btn-outline-green:hover:not(:disabled) {
+      background: rgba(57, 255, 20, 0.12);
+    }
+
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.14);
+      color: var(--danger);
+      border-color: rgba(255, 77, 109, 0.45);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .pill-blue {
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--neon-blue);
+      border-color: rgba(0, 229, 255, 0.35);
+    }
+
+    .pill-green {
+      background: rgba(57, 255, 20, 0.14);
+      color: var(--neon-green);
+      border-color: rgba(57, 255, 20, 0.35);
+    }
+
+    .pill-warn {
+      background: rgba(255, 183, 3, 0.15);
+      color: var(--warning);
+      border-color: rgba(255, 183, 3, 0.35);
+    }
+
+    .pill-muted {
+      background: rgba(147, 168, 199, 0.14);
+      color: var(--text-muted);
+      border-color: rgba(147, 168, 199, 0.25);
+    }
+
+    /* Stats */
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .stat-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--neon-green);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Task Cards */
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .task-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--neon-blue);
+    }
+
+    .task-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Attachments */
+    .att-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .att-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      max-width: 240px;
+    }
+
+    .att-item img {
+      max-width: 100%;
+      max-height: 130px;
+      border-radius: 6px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .att-name {
+      font-size: 0.78rem;
+      color: var(--text-main);
+      word-break: break-all;
+      margin-bottom: 6px;
+    }
+
+    /* Chat Layout */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .chat-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .group-btn {
+      width: 100%;
+      text-align: right;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .group-btn.active {
+      border-color: var(--neon-green);
+      background: rgba(57, 255, 20, 0.1);
+      color: var(--neon-green);
+    }
+
+    .chat-box {
+      min-height: 320px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-item {
+      background: var(--bg-elevated);
+      border-right: 3px solid var(--neon-blue);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .msg-item.own {
+      border-right-color: var(--neon-green);
+    }
+
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .msg-sender {
+      color: var(--neon-blue);
+      font-weight: 700;
+    }
+
+    .msg-item.own .msg-sender {
+      color: var(--neon-green);
+    }
+
+    /* Sub-tabs & Tables */
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    th {
+      color: var(--neon-blue);
+      background: var(--bg-elevated);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(7, 13, 25, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 7px 4px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      color: var(--neon-green);
+      background: rgba(57, 255, 20, 0.09);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 28px 12px;
+      font-size: 0.92rem;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">ع</div>
+      <div>
+        <div class="brand-title">العميد — نظام إدارة المهام</div>
+        <div class="brand-sub">
+          <span>إشراف أ. إنجي وأ. ميلاد</span>
+          <span id="syncStatusBadge" class="sync-badge">جاري الاتصال بالسحابة...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="active-user-box">
+      <span>المستخدم الحالي:</span>
+      <select id="activeUserSelect" onchange="changeActiveUser(this.value)"></select>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Page 1: My Tasks -->
+    <section id="page-tasks" class="page active">
+      <div class="section-header">
+        <h2 class="section-title">مهامي والمهام الجارية</h2>
+        <button class="btn btn-green btn-sm" onclick="navigateTo('new-task')">+ طلب / مهمة جديدة</button>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 16px;">
+        <div class="stat-box">
+          <div class="stat-num" id="statTotalTasks">0</div>
+          <div class="stat-label">إجمالي المهام</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color: var(--neon-blue);" id="statPendingTasks">0</div>
+          <div class="stat-label">قيد التنفيذ / المراجعة</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statDoneTasks">0</div>
+          <div class="stat-label">معتمدة ومكتملة</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-3">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>تصفية حسب القسم</label>
+            <select id="filterDept" onchange="renderTasks()">
+              <option value="ALL">كل الأقسام</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>تصفية حسب الحالة</label>
+            <select id="filterStatus" onchange="renderTasks()">
+              <option value="ALL">كل الحالات</option>
+              <option value="جديد">جديد</option>
+              <option value="قيد التنفيذ">قيد التنفيذ</option>
+              <option value="بانتظار الاعتماد">بانتظار الاعتماد</option>
+              <option value="معتمد">معتمد</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>بحث سريع</label>
+            <input type="text" id="filterSearch" placeholder="ابحث بعنوان المهمة..." oninput="renderTasks()" />
+          </div>
+        </div>
+      </div>
+
+      <div id="tasksContainer"></div>
+    </section>
+
+    <!-- Page 2: New Task -->
+    <section id="page-new-task" class="page">
+      <div class="section-header">
+        <h2 class="section-title">إنشاء طلب / مهمة جديدة</h2>
+      </div>
+
+      <form class="card card-neon-green" onsubmit="createTask(event)">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>عنوان المهمة / الطلب *</label>
+            <input type="text" id="taskTitle" required placeholder="مثال: مراجعة عقد عميل أو تجهيز تقرير مبيعات" />
+          </div>
+          <div class="form-group">
+            <label>القسم المختص *</label>
+            <select id="taskDept" required></select>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>المسؤول / الموظف المكلف</label>
+            <select id="taskAssignee"></select>
+          </div>
+          <div class="form-group">
+            <label>الشفت</label>
+            <select id="taskShift">
+              <option value="شفت 1">شفت 1</option>
+              <option value="شفت 2">شفت 2</option>
+              <option value="إدارة">إدارة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>تاريخ التسليم</label>
+            <input type="date" id="taskDueDate" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>تفاصيل المهمة</label>
+          <textarea id="taskDesc" placeholder="اكتب كافة التفاصيل والتعليمات المطلوبة..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>إرفاق صور أو ملفات PDF (اختياري)</label>
+          <input type="file" id="taskFiles" accept="image/*,application/pdf" multiple onchange="handleTaskFileSelect(event)" />
+          <div class="hint-text">يتم ضغط الصور تلقائياً لسرعة المزامنة، والحد الأقصى لملفات PDF هو 600 كيلوبايت للملف.</div>
+          <div id="taskDraftAttachments" class="att-list"></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="submit" id="submitTaskBtn" class="btn btn-green">حفظ وإرسال المهمة</button>
+          <button type="button" class="btn btn-outline-blue" onclick="navigateTo('tasks')">رجوع للمهام</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Page 3: Chats -->
+    <section id="page-chats" class="page">
+      <div class="section-header">
+        <h2 class="section-title">مراسلات الأقسام والجروبات</h2>
+      </div>
+
+      <div class="chat-layout">
+        <div class="card">
+          <div style="font-weight: 700; color: var(--neon-blue); margin-bottom: 10px;">الجروبات المتاحة</div>
+          <div id="chatGroupsList"></div>
+        </div>
+
+        <div class="card card-neon-green">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+            <strong id="activeGroupTitle" style="color: var(--neon-green); font-size: 1.05rem;">جروب الإدارة العامة</strong>
+            <span class="pill pill-blue" id="activeGroupBadge">مباشر</span>
+          </div>
+
+          <div id="chatMessagesBox" class="chat-box"></div>
+
+          <div id="chatDraftAttachments" class="att-list" style="margin-bottom: 10px;"></div>
+
+          <form onsubmit="sendChatMessage(event)" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..." style="flex: 1; min-width: 180px;" />
+            <label class="btn btn-outline-blue btn-sm" style="margin: 0; cursor: pointer;">
+              📎 مرفق
+              <input type="file" id="chatFiles" accept="image/*,application/pdf" multiple style="display: none;" onchange="handleChatFileSelect(event)" />
+            </label>
+            <button type="submit" id="sendChatBtn" class="btn btn-green btn-sm">إرسال</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 4: More (Staff, Departments, Backup) -->
+    <section id="page-more" class="page">
+      <div class="section-header">
+        <h2 class="section-title">الإدارة والبيانات والنسخ الاحتياطي</h2>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="btn btn-blue btn-sm" id="tabStaffBtn" onclick="switchMoreTab('staff')">الموظفون</button>
+        <button class="btn btn-outline-blue btn-sm" id="tabDeptBtn" onclick="switchMoreTab('dept')">الأقسام</button>
+        <button class="btn btn-outline-green btn-sm" id="tabBackupBtn" onclick="switchMoreTab('backup')">النسخ الاحتياطي</button>
+      </div>
+
+      <!-- Staff Tab -->
+      <div id="more-staff">
+        <form class="card" onsubmit="addStaffMember(event)">
+          <div style="font-weight: 700; color: var(--neon-blue); margin-bottom: 10px;">إضافة موظف جديد</div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>الاسم الكامل *</label>
+              <input type="text" id="staffName" required placeholder="مثال: أ. إنجي" />
+            </div>
+            <div class="form-group">
+              <label>المسمى الوظيفي *</label>
+              <input type="text" id="staffRole" required placeholder="مثال: مدير عمليات" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>القسم</label>
+              <select id="staffDept"></select>
+            </div>
+            <div class="form-group">
+              <label>الشفت</label>
+              <select id="staffShift">
+                <option value="شفت 1">شفت 1</option>
+                <option value="شفت 2">شفت 2</option>
+                <option value="إدارة">إدارة</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-green btn-sm">+ إضافة الموظف</button>
+        </form>
+
+        <div class="card" style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>المسمى</th>
+                <th>القسم</th>
+                <th>الشفت</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Departments Tab -->
+      <div id="more-dept" style="display: none;">
+        <form class="card" onsubmit="addDepartment(event)">
+          <div style="font-weight: 700; color: var(--neon-blue); margin-bottom: 10px;">إضافة قسم جديد</div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="text" id="newDeptName" required placeholder="اسم القسم الجديد..." style="flex: 1; min-width: 200px;" />
+            <button type="submit" class="btn btn-green btn-sm">+ إضافة قسم</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div style="font-weight: 700; color: var(--neon-green); margin-bottom: 10px;">الأقسام المعتمدة في العميد</div>
+          <div id="deptListChips" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+        </div>
+      </div>
+
+      <!-- Backup Tab -->
+      <div id="more-backup" style="display: none;">
+        <div class="card card-neon-green">
+          <div style="font-weight: 700; color: var(--neon-green); margin-bottom: 8px;">تصدير واستيراد نسخة احتياطية (JSON)</div>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
+            احفظ نسخة احتياطية من المهام والرسائل والموظفين والأقسام، أو استعد نسخة محفوظة مسبقاً إلى السحابة.
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="btn btn-blue btn-sm" onclick="exportBackup()">⬇ تصدير نسخة احتياطية</button>
+            <label class="btn btn-outline-green btn-sm" style="margin: 0; cursor: pointer;">
+              ⬆ استيراد نسخة احتياطية
+              <input type="file" accept="application/json" style="display: none;" onchange="importBackup(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-nav="tasks" onclick="navigateTo('tasks')">
+      <span>📋</span>
+      <span>مهامي</span>
+    </button>
+    <button class="nav-btn" data-nav="new-task" onclick="navigateTo('new-task')">
+      <span>➕</span>
+      <span>طلب جديد</span>
+    </button>
+    <button class="nav-btn" data-nav="chats" onclick="navigateTo('chats')">
+      <span>💬</span>
+      <span>المراسلات</span>
+    </button>
+    <button class="nav-btn" data-nav="more" onclick="navigateTo('more')">
+      <span>⚙️</span>
+      <span>المزيد</span>
+    </button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      getDoc,
+      getDocs,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyABXEVXJtC4sErnoL4P-WTKnDjEIItgUPw",
+      authDomain: "elameed-task.firebaseapp.com",
+      projectId: "elameed-task",
+      storageBucket: "elameed-task.firebasestorage.app",
+      messagingSenderId: "710186141516",
+      appId: "1:710186141516:web:190ded66e840ce91d031e9",
+      measurementId: "G-5893TCHWZR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const USER_PREF_KEY = "el_ameed_active_user_v1";
+    const MAX_PDF_BYTES = 600 * 1024; // 600 KB limit for Firestore free tier safety
+    const MAX_DOC_BYTES = 900 * 1024; // Safety cap under Firestore 1MB limit
+
+    const DEFAULT_DEPARTMENTS = [
+      "المحاسبة",
+      "القانونية",
+      "الكورسات الأونلاين",
+      "المبيعات",
+      "تطوير البرمجيات",
+      "السكرتارية"
+    ];
+
+    const DEFAULT_STAFF = [
+      { id: "u1", name: "أ. إنجي", role: "إشراف عام وإدارة", dept: "السكرتارية", shift: "إدارة" },
+      { id: "u2", name: "أ. ميلاد", role: "إشراف عام وإدارة", dept: "تطوير البرمجيات", shift: "إدارة" },
+      { id: "u3", name: "محاسب الشركة", role: "محاسب", dept: "المحاسبة", shift: "شفت 1" },
+      { id: "u4", name: "مسؤول المبيعات", role: "أخصائي مبيعات", dept: "المبيعات", shift: "شفت 1" },
+      { id: "u5", name: "منسق الكورسات", role: "متابعة الكورسات الأونلاين", dept: "الكورسات الأونلاين", shift: "شفت 2" }
+    ];
+
+    const DEFAULT_TASKS = [
+      {
+        id: "t1",
+        title: "تجهيز كشف الحساب الشهري والمطابقات",
+        desc: "مراجعة القيود اليومية وإرسال الملخص للإدارة.",
+        dept: "المحاسبة",
+        assigneeId: "u3",
+        shift: "شفت 1",
+        dueDate: "",
+        status: "قيد التنفيذ",
+        createdBy: "أ. إنجي",
+        createdAt: new Date().toLocaleDateString("ar-EG"),
+        createdTs: Date.now(),
+        attachments: []
+      }
+    ];
+
+    const DEFAULT_INITIAL_MSG = {
+      id: "m1",
+      group: "الإدارة العامة",
+      sender: "أ. إنجي",
+      text: "أهلاً بكم في نظام العميد لإدارة المهام والمراسلات الداخلية.",
+      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+      createdTs: Date.now(),
+      attachments: []
+    };
+
+    let state = {
+      activeUserId: localStorage.getItem(USER_PREF_KEY) || "u1",
+      activeChatGroup: "الإدارة العامة",
+      departments: [...DEFAULT_DEPARTMENTS],
+      staff: [...DEFAULT_STAFF],
+      tasks: [],
+      messages: {}
+    };
+
+    let draftTaskAttachments = [];
+    let draftChatAttachments = [];
+
+    function setSyncBadge(status, text) {
+      const badge = document.getElementById("syncStatusBadge");
+      if (!badge) return;
+      badge.className = "sync-badge " + status;
+      badge.textContent = text;
+    }
+
+    function getActiveUser() {
+      return state.staff.find((s) => s.id === state.activeUserId) || state.staff[0] || { id: "u1", name: "أ. إنجي", shift: "إدارة" };
+    }
+
+    function estimateObjectBytes(obj) {
+      return new Blob([JSON.stringify(obj)]).size;
+    }
+
+    // Client-side image compression using Canvas
+    function compressImageFile(file, maxWidth = 900, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذر قراءة الصورة"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("ملف الصورة غير صالح"));
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const compressedDataUrl = canvas.toDataURL("image/jpeg", quality);
+            const cleanName = file.name.replace(/\.[^/.]+$/, "") + ".jpg";
+            resolve({
+              name: cleanName,
+              type: "image/jpeg",
+              dataUrl: compressedDataUrl
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readPdfFile(file) {
+      return new Promise((resolve, reject) => {
+        if (file.size > MAX_PDF_BYTES) {
+          reject(new Error(`حجم ملف PDF (${file.name}) أكبر من 600 كيلوبايت. يرجى ضغط الملف أولاً ليعمل على الباقة المجانية.`));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذر قراءة ملف PDF"));
+        reader.onload = () => {
+          resolve({
+            name: file.name,
+            type: "application/pdf",
+            dataUrl: reader.result
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processSelectedFiles(fileList) {
+      const files = Array.from(fileList || []);
+      const results = [];
+      for (const file of files) {
+        try {
+          if (file.type.startsWith("image/")) {
+            const compressed = await compressImageFile(file);
+            results.push(compressed);
+          } else if (file.type === "application/pdf") {
+            const pdfItem = await readPdfFile(file);
+            results.push(pdfItem);
+          } else {
+            alert(`نوع الملف (${file.name}) غير مدعوم. المسموح: الصور وملفات PDF فقط.`);
+          }
+        } catch (err) {
+          alert(err.message || "حدث خطأ أثناء معالجة الملف المرفق.");
+        }
+      }
+      return results;
+    }
+
+    // Seed initial defaults once if Firestore is empty
+    async function seedInitialDataIfEmpty() {
+      try {
+        const metaRef = doc(db, "settings", "general");
+        const metaSnap = await getDoc(metaRef);
+        if (!metaSnap.exists()) {
+          await setDoc(metaRef, { departments: DEFAULT_DEPARTMENTS });
+        }
+
+        const staffSnap = await getDocs(collection(db, "staff"));
+        if (staffSnap.empty) {
+          for (const member of DEFAULT_STAFF) {
+            await setDoc(doc(db, "staff", member.id), member);
+          }
+        }
+
+        const tasksSnap = await getDocs(collection(db, "tasks"));
+        if (tasksSnap.empty) {
+          for (const t of DEFAULT_TASKS) {
+            await setDoc(doc(db, "tasks", t.id), t);
+          }
+        }
+
+        const msgsSnap = await getDocs(collection(db, "messages"));
+        if (msgsSnap.empty) {
+          await setDoc(doc(db, "messages", DEFAULT_INITIAL_MSG.id), DEFAULT_INITIAL_MSG);
+        }
+      } catch (err) {
+        console.error("Seed error:", err);
+      }
+    }
+
+    function startRealtimeListeners() {
+      // 1. Departments listener
+      onSnapshot(
+        doc(db, "settings", "general"),
+        (snap) => {
+          if (snap.exists() && Array.isArray(snap.data().departments)) {
+            state.departments = snap.data().departments;
+          }
+          populateTopAndFilterSelects();
+          populateTaskFormSelects();
+          renderChats();
+          renderMore();
+          setSyncBadge("online", "متصل ومزامن لحظياً");
+        },
+        (err) => {
+          console.error(err);
+          setSyncBadge("error", "تعذر الاتصال بالسحابة");
+        }
+      );
+
+      // 2. Staff listener
+      onSnapshot(collection(db, "staff"), (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push(d.data()));
+        if (list.length) {
+          state.staff = list;
+          if (!state.staff.some((s) => s.id === state.activeUserId)) {
+            state.activeUserId = state.staff[0].id;
+            localStorage.setItem(USER_PREF_KEY, state.activeUserId);
+          }
+        }
+        populateTopAndFilterSelects();
+        populateTaskFormSelects();
+        renderTasks();
+        renderMore();
+      });
+
+      // 3. Tasks listener
+      onSnapshot(collection(db, "tasks"), (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push(d.data()));
+        list.sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+        state.tasks = list;
+        renderTasks();
+      });
+
+      // 4. Messages listener
+      onSnapshot(collection(db, "messages"), (snapshot) => {
+        const grouped = {};
+        snapshot.forEach((d) => {
+          const msg = d.data();
+          const grp = msg.group || "الإدارة العامة";
+          if (!grouped[grp]) grouped[grp] = [];
+          grouped[grp].push(msg);
+        });
+        Object.keys(grouped).forEach((grp) => {
+          grouped[grp].sort((a, b) => (a.createdTs || 0) - (b.createdTs || 0));
+        });
+        state.messages = grouped;
+        renderChats();
+      });
+    }
+
+    function navigateTo(pageId) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById("page-" + pageId).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.nav === pageId);
+      });
+
+      if (pageId === "tasks") renderTasks();
+      if (pageId === "new-task") populateTaskFormSelects();
+      if (pageId === "chats") renderChats();
+      if (pageId === "more") renderMore();
+    }
+
+    function changeActiveUser(userId) {
+      state.activeUserId = userId;
+      localStorage.setItem(USER_PREF_KEY, userId);
+      renderChats();
+      renderTasks();
+    }
+
+    function populateTopAndFilterSelects() {
+      const topSelect = document.getElementById("activeUserSelect");
+      if (!topSelect) return;
+      topSelect.innerHTML = state.staff
+        .map((u) => `<option value="${u.id}" ${u.id === state.activeUserId ? "selected" : ""}>${u.name} (${u.shift})</option>`)
+        .join("");
+
+      const filterDept = document.getElementById("filterDept");
+      const currentFilter = filterDept.value || "ALL";
+      filterDept.innerHTML =
+        `<option value="ALL">كل الأقسام</option>` +
+        state.departments.map((d) => `<option value="${d}" ${d === currentFilter ? "selected" : ""}>${d}</option>`).join("");
+    }
+
+    function populateTaskFormSelects() {
+      const deptSel = document.getElementById("taskDept");
+      const assSel = document.getElementById("taskAssignee");
+      if (!deptSel || !assSel) return;
+
+      deptSel.innerHTML = state.departments
+        .map((d) => `<option value="${d}">${d}</option>`)
+        .join("");
+
+      assSel.innerHTML =
+        `<option value="">غير محدد</option>` +
+        state.staff.map((u) => `<option value="${u.id}">${u.name} — ${u.dept}</option>`).join("");
+    }
+
+    async function handleTaskFileSelect(e) {
+      const processed = await processSelectedFiles(e.target.files);
+      draftTaskAttachments.push(...processed);
+      e.target.value = "";
+      renderDraftAttachments("taskDraftAttachments", draftTaskAttachments);
+    }
+
+    async function handleChatFileSelect(e) {
+      const processed = await processSelectedFiles(e.target.files);
+      draftChatAttachments.push(...processed);
+      e.target.value = "";
+      renderDraftAttachments("chatDraftAttachments", draftChatAttachments);
+    }
+
+    function renderDraftAttachments(containerId, list) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = list
+        .map(
+          (att, idx) => `
+          <div class="att-item">
+            ${att.type.startsWith("image/") ? `<img src="${att.dataUrl}" alt="${att.name}" />` : `<div class="pill pill-blue" style="margin-bottom:6px;">ملف PDF</div>`}
+            <div class="att-name">${att.name}</div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeDraftAtt('${containerId}', ${idx})">حذف</button>
+          </div>`
+        )
+        .join("");
+    }
+
+    function removeDraftAtt(containerId, idx) {
+      if (containerId === "taskDraftAttachments") {
+        draftTaskAttachments.splice(idx, 1);
+        renderDraftAttachments(containerId, draftTaskAttachments);
+      } else {
+        draftChatAttachments.splice(idx, 1);
+        renderDraftAttachments(containerId, draftChatAttachments);
+      }
+    }
+
+    async function createTask(e) {
+      e.preventDefault();
+      const user = getActiveUser();
+      const title = document.getElementById("taskTitle").value.trim();
+      const dept = document.getElementById("taskDept").value;
+      const assigneeId = document.getElementById("taskAssignee").value;
+      const shift = document.getElementById("taskShift").value;
+      const dueDate = document.getElementById("taskDueDate").value;
+      const desc = document.getElementById("taskDesc").value.trim();
+
+      if (!title) return;
+
+      const newTask = {
+        id: "t_" + Date.now(),
+        title,
+        desc,
+        dept,
+        assigneeId,
+        shift,
+        dueDate,
+        status: "جديد",
+        createdBy: user.name,
+        createdAt: new Date().toLocaleDateString("ar-EG"),
+        createdTs: Date.now(),
+        attachments: [...draftTaskAttachments]
+      };
+
+      if (estimateObjectBytes(newTask) > MAX_DOC_BYTES) {
+        alert("إجمالي حجم المرفقات في هذه المهمة كبير جداً على الباقة المجانية. يرجى تقليل عدد المرفقات.");
+        return;
+      }
+
+      const btn = document.getElementById("submitTaskBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
+      try {
+        await setDoc(doc(db, "tasks", newTask.id), newTask);
+        e.target.reset();
+        draftTaskAttachments = [];
+        renderDraftAttachments("taskDraftAttachments", []);
+        navigateTo("tasks");
+      } catch (err) {
+        console.error(err);
+        alert("حدث خطأ أثناء حفظ المهمة في السحابة. تأكد من الاتصال بالإنترنت وقواعد Firestore.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ وإرسال المهمة";
+      }
+    }
+
+    async function updateTaskStatus(taskId, newStatus) {
+      try {
+        await updateDoc(doc(db, "tasks", taskId), { status: newStatus });
+      } catch (err) {
+        console.error(err);
+        alert("تعذر تحديث حالة المهمة.");
+      }
+    }
+
+    async function deleteTask(taskId) {
+      try {
+        await deleteDoc(doc(db, "tasks", taskId));
+      } catch (err) {
+        console.error(err);
+        alert("تعذر حذف المهمة.");
+      }
+    }
+
+    function renderAttachmentView(attachments) {
+      if (!attachments || !attachments.length) return "";
+      return `
+        <div class="att-list">
+          ${attachments
+            .map(
+              (att) => `
+              <div class="att-item">
+                ${att.type && att.type.startsWith("image/") ? `<img src="${att.dataUrl}" alt="${att.name}" />` : `<div class="pill pill-green" style="margin-bottom:6px;">📄 PDF</div>`}
+                <div class="att-name">${att.name}</div>
+                <a class="btn btn-outline-blue btn-sm" href="${att.dataUrl}" download="${att.name}">فتح / تحميل</a>
+              </div>`
+            )
+            .join("")}
+        </div>`;
+    }
+
+    function renderTasks() {
+      const deptFilter = document.getElementById("filterDept").value;
+      const statusFilter = document.getElementById("filterStatus").value;
+      const searchQuery = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
+
+      document.getElementById("statTotalTasks").textContent = state.tasks.length;
+      document.getElementById("statPendingTasks").textContent = state.tasks.filter((t) => t.status !== "معتمد").length;
+      document.getElementById("statDoneTasks").textContent = state.tasks.filter((t) => t.status === "معتمد").length;
+
+      const filtered = state.tasks.filter((t) => {
+        if (deptFilter !== "ALL" && t.dept !== deptFilter) return false;
+        if (statusFilter !== "ALL" && t.status !== statusFilter) return false;
+        if (searchQuery && !t.title.toLowerCase().includes(searchQuery) && !(t.desc || "").toLowerCase().includes(searchQuery)) {
+          return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById("tasksContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card empty-state">لا توجد مهام مطابقة للتصفية الحالية.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((t) => {
+          const assignee = state.staff.find((s) => s.id === t.assigneeId);
+          const statusPill =
+            t.status === "معتمد"
+              ? "pill-green"
+              : t.status === "بانتظار الاعتماد"
+              ? "pill-warn"
+              : "pill-blue";
+
+          return `
+            <div class="card">
+              <div class="task-top">
+                <div class="task-title">${t.title}</div>
+                <span class="pill ${statusPill}">${t.status}</span>
+              </div>
+              ${t.desc ? `<p style="color: var(--text-muted); font-size: 0.9rem;">${t.desc}</p>` : ""}
+              <div class="task-meta">
+                <span class="pill pill-blue">القسم: ${t.dept}</span>
+                <span class="pill pill-muted">الشفت: ${t.shift}</span>
+                ${assignee ? `<span class="pill pill-green">المسؤول: ${assignee.name}</span>` : ""}
+                ${t.dueDate ? `<span class="pill pill-muted">تسليم: ${t.dueDate}</span>` : ""}
+                <span class="pill pill-muted">بواسطة: ${t.createdBy}</span>
+              </div>
+              ${renderAttachmentView(t.attachments)}
+              <div class="task-actions">
+                <button class="btn btn-outline-blue btn-sm" onclick="updateTaskStatus('${t.id}', 'قيد التنفيذ')">قيد التنفيذ</button>
+                <button class="btn btn-outline-blue btn-sm" onclick="updateTaskStatus('${t.id}', 'بانتظار الاعتماد')">طلب اعتماد</button>
+                <button class="btn btn-green btn-sm" onclick="updateTaskStatus('${t.id}', 'معتمد')">✔ اعتماد المهمة</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTask('${t.id}')">حذف</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function getChatGroups() {
+      const base = ["الإدارة العامة", ...state.departments];
+      return [...new Set(base)];
+    }
+
+    function renderChats() {
+      const groups = getChatGroups();
+      if (!groups.includes(state.activeChatGroup)) {
+        state.activeChatGroup = groups[0];
+      }
+
+      document.getElementById("chatGroupsList").innerHTML = groups
+        .map((g) => {
+          const count = (state.messages[g] || []).length;
+          return `
+            <button class="group-btn ${g === state.activeChatGroup ? "active" : ""}" onclick="selectChatGroup('${g.replace(/'/g, "\\'")}')">
+              <span>${g}</span>
+              <span class="pill pill-muted">${count}</span>
+            </button>`;
+        })
+        .join("");
+
+      document.getElementById("activeGroupTitle").textContent = "جروب " + state.activeChatGroup;
+      const msgs = state.messages[state.activeChatGroup] || [];
+      const activeUser = getActiveUser();
+      const box = document.getElementById("chatMessagesBox");
+
+      if (!msgs.length) {
+        box.innerHTML = `<div class="empty-state">لا توجد رسائل في هذا الجروب بعد. ابدأ المحادثة الآن!</div>`;
+        return;
+      }
+
+      box.innerHTML = msgs
+        .map((m) => {
+          const isOwn = m.sender === activeUser.name;
+          return `
+            <div class="msg-item ${isOwn ? "own" : ""}">
+              <div class="msg-head">
+                <span class="msg-sender">${m.sender}</span>
+                <span>${m.time}</span>
+              </div>
+              ${m.text ? `<div style="font-size: 0.92rem;">${m.text}</div>` : ""}
+              ${renderAttachmentView(m.attachments)}
+            </div>`;
+        })
+        .join("");
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function selectChatGroup(groupName) {
+      state.activeChatGroup = groupName;
+      renderChats();
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text && !draftChatAttachments.length) return;
+
+      const msgObj = {
+        id: "m_" + Date.now(),
+        group: state.activeChatGroup,
+        sender: getActiveUser().name,
+        text,
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+        createdTs: Date.now(),
+        attachments: [...draftChatAttachments]
+      };
+
+      if (estimateObjectBytes(msgObj) > MAX_DOC_BYTES) {
+        alert("حجم المرفقات في الرسالة أكبر من الحد المسموح. يرجى إرسال عدد أقل من المرفقات.");
+        return;
+      }
+
+      const btn = document.getElementById("sendChatBtn");
+      btn.disabled = true;
+
+      try {
+        await setDoc(doc(db, "messages", msgObj.id), msgObj);
+        input.value = "";
+        draftChatAttachments = [];
+        renderDraftAttachments("chatDraftAttachments", []);
+      } catch (err) {
+        console.error(err);
+        alert("تعذر إرسال الرسالة. تأكد من الاتصال بالإنترنت.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function switchMoreTab(tab) {
+      document.getElementById("more-staff").style.display = tab === "staff" ? "block" : "none";
+      document.getElementById("more-dept").style.display = tab === "dept" ? "block" : "none";
+      document.getElementById("more-backup").style.display = tab === "backup" ? "block" : "none";
+
+      document.getElementById("tabStaffBtn").className = tab === "staff" ? "btn btn-blue btn-sm" : "btn btn-outline-blue btn-sm";
+      document.getElementById("tabDeptBtn").className = tab === "dept" ? "btn btn-blue btn-sm" : "btn btn-outline-blue btn-sm";
+      document.getElementById("tabBackupBtn").className = tab === "backup" ? "btn btn-green btn-sm" : "btn btn-outline-green btn-sm";
+    }
+
+    function renderMore() {
+      document.getElementById("staffDept").innerHTML = state.departments
+        .map((d) => `<option value="${d}">${d}</option>`)
+        .join("");
+
+      document.getElementById("staffTableBody").innerHTML = state.staff
+        .map(
+          (s) => `
+          <tr>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.role}</td>
+            <td><span class="pill pill-blue">${s.dept}</span></td>
+            <td><span class="pill pill-green">${s.shift}</span></td>
+            <td>
+              ${state.staff.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="removeStaff('${s.id}')">حذف</button>` : "-"}
+            </td>
+          </tr>`
+        )
+        .join("");
+
+      document.getElementById("deptListChips").innerHTML = state.departments
+        .map((d) => `<span class="pill pill-blue" style="padding: 7px 12px; font-size: 0.85rem;">${d}</span>`)
+        .join("");
+    }
+
+    async function addStaffMember(e) {
+      e.preventDefault();
+      const name = document.getElementById("staffName").value.trim();
+      const role = document.getElementById("staffRole").value.trim();
+      const dept = document.getElementById("staffDept").value;
+      const shift = document.getElementById("staffShift").value;
+      if (!name || !role) return;
+
+      const member = {
+        id: "u_" + Date.now(),
+        name,
+        role,
+        dept,
+        shift
+      };
+
+      try {
+        await setDoc(doc(db, "staff", member.id), member);
+        e.target.reset();
+      } catch (err) {
+        console.error(err);
+        alert("تعذر إضافة الموظف.");
+      }
+    }
+
+    async function removeStaff(id) {
+      try {
+        await deleteDoc(doc(db, "staff", id));
+      } catch (err) {
+        console.error(err);
+        alert("تعذر حذف الموظف.");
+      }
+    }
+
+    async function addDepartment(e) {
+      e.preventDefault();
+      const input = document.getElementById("newDeptName");
+      const name = input.value.trim();
+      if (!name) return;
+
+      if (!state.departments.includes(name)) {
+        const updatedDepts = [...state.departments, name];
+        try {
+          await setDoc(doc(db, "settings", "general"), { departments: updatedDepts }, { merge: true });
+        } catch (err) {
+          console.error(err);
+          alert("تعذر إضافة القسم.");
+        }
+      }
+      input.value = "";
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `el-ameed-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.staff)) {
+            if (Array.isArray(parsed.departments)) {
+              await setDoc(doc(db, "settings", "general"), { departments: parsed.departments }, { merge: true });
+            }
+            for (const s of parsed.staff) {
+              await setDoc(doc(db, "staff", s.id), s);
+            }
+            for (const t of parsed.tasks) {
+              await setDoc(doc(db, "tasks", t.id), t);
+            }
+            if (parsed.messages && typeof parsed.messages === "object") {
+              for (const grp of Object.keys(parsed.messages)) {
+                for (const m of parsed.messages[grp] || []) {
+                  await setDoc(doc(db, "messages", m.id), { ...m, group: m.group || grp });
+                }
+              }
+            }
+            alert("تم استيراد النسخة الاحتياطية ومزامنتها مع السحابة بنجاح!");
+          } else {
+            alert("ملف النسخة الاحتياطية غير مطابق لنظام العميد.");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("تعذر قراءة أو رفع الملف المختار.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Expose functions globally for inline HTML handlers
+    window.navigateTo = navigateTo;
+    window.changeActiveUser = changeActiveUser;
+    window.handleTaskFileSelect = handleTaskFileSelect;
+    window.handleChatFileSelect = handleChatFileSelect;
+    window.removeDraftAtt = removeDraftAtt;
+    window.createTask = createTask;
+    window.updateTaskStatus = updateTaskStatus;
+    window.deleteTask = deleteTask;
+    window.selectChatGroup = selectChatGroup;
+    window.sendChatMessage = sendChatMessage;
+    window.switchMoreTab = switchMoreTab;
+    window.addStaffMember = addStaffMember;
+    window.removeStaff = removeStaff;
+    window.addDepartment = addDepartment;
+    window.exportBackup = exportBackup;
+    window.importBackup = importBackup;
+    window.renderTasks = renderTasks;
+
+    // Boot
+    populateTopAndFilterSelects();
+    populateTaskFormSelects();
+    renderTasks();
+    renderChats();
+    renderMore();
+
+    await seedInitialDataIfEmpty();
+    startRealtimeListeners();
+  </script>
+<!-- بداية نظام الدخول وإدارة حساب الأدمن والمستخدم العادي -->
+<div id="elameed-lock-screen" dir="rtl" style="position:fixed;inset:0;z-index:999999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Tahoma,Arial,sans-serif;">
+  <div style="background:#ffffff;width:100%;max-width:360px;padding:24px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,0.35);text-align:right;">
+    <h2 style="margin:0 0 8px;font-size:20px;color:#0f172a;">تسجيل دخول العميد</h2>
+    <p style="margin:0 0 16px;font-size:13px;color:#475569;">أدخل اسم المستخدم وكلمة المرور لفتح التطبيق</p>
+
+    <label style="display:block;font-size:13px;margin-bottom:6px;color:#1e293b;">اسم المستخدم</label>
+    <input id="elameed-user" type="text" placeholder="Username" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+
+    <label style="display:block;font-size:13px;margin-bottom:6px;color:#1e293b;">كلمة المرور</label>
+    <input id="elameed-pass" type="password" placeholder="Password" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:14px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
+
+    <div id="elameed-error" style="display:none;color:#dc2626;font-size:13px;margin-bottom:12px;">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+
+    <button id="elameed-login-btn" type="button" style="width:100%;padding:11px;border:none;border-radius:8px;background:#0f172a;color:#ffffff;font-size:15px;cursor:pointer;">دخول</button>
+  </div>
+</div>
+
+<!-- زر عائم يظهر للأدمن فقط -->
+<button id="elameed-floating-settings" type="button" dir="rtl" style="display:none;position:fixed;bottom:16px;left:16px;z-index:999990;padding:8px 14px;border:none;border-radius:999px;background:#0f172a;color:#ffffff;font-family:Tahoma,Arial,sans-serif;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer;">
+  إدارة الباسورد واليوزر
+</button>
+
+<!-- نافذة تحكم الأدمن في باسورده وباسورد ويوزر المستخدم العادي -->
+<div id="elameed-creds-modal" dir="rtl" style="display:none;position:fixed;inset:0;z-index:1000000;background:rgba(15,23,42,0.75);align-items:center;justify-content:center;padding:20px;font-family:Tahoma,Arial,sans-serif;">
+  <div style="background:#ffffff;width:100%;max-width:360px;padding:22px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,0.35);text-align:right;max-height:90vh;overflow-y:auto;">
+    <h3 style="margin:0 0 12px;font-size:18px;color:#0f172a;">إدارة بيانات الدخول (أدمن)</h3>
+
+    <label style="display:block;font-size:12px;margin-bottom:4px;color:#334155;">كلمة المرور الحالية للأدمن (للتأكيد)</label>
+    <input id="elameed-old-admin-pass" type="password" placeholder="اكتبي باسورد الأدمن الحالي" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+
+    <div style="background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:10px;border:1px solid #e2e8f0;">
+      <div style="font-size:12px;font-weight:bold;color:#0f172a;margin-bottom:6px;">بيانات الأدمن</div>
+      <label style="display:block;font-size:12px;margin-bottom:3px;color:#334155;">يوزر الأدمن</label>
+      <input id="elameed-new-admin-user" type="text" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      <label style="display:block;font-size:12px;margin-bottom:3px;color:#334155;">باسورد الأدمن الجديد</label>
+      <input id="elameed-new-admin-pass" type="password" placeholder="اكتبي باسورد الأدمن الجديد" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+    </div>
+
+    <div style="background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:12px;border:1px solid #e2e8f0;">
+      <div style="font-size:12px;font-weight:bold;color:#0f172a;margin-bottom:6px;">بيانات المستخدم العادي (يدخل كمستخدم فقط)</div>
+      <label style="display:block;font-size:12px;margin-bottom:3px;color:#334155;">يوزر المستخدم العادي</label>
+      <input id="elameed-new-member-user" type="text" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      <label style="display:block;font-size:12px;margin-bottom:3px;color:#334155;">باسورد المستخدم العادي</label>
+      <input id="elameed-new-member-pass" type="password" placeholder="اكتبي باسورد المستخدم العادي" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+    </div>
+
+    <div id="elameed-creds-msg" style="font-size:12px;margin-bottom:10px;min-height:16px;"></div>
+
+    <div style="display:flex;gap:8px;">
+      <button id="elameed-save-creds-btn" type="button" style="flex:1;padding:10px;border:none;border-radius:8px;background:#0f172a;color:#ffffff;font-size:14px;cursor:pointer;">حفظ التعديلات</button>
+      <button id="elameed-cancel-creds-btn" type="button" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;color:#0f172a;font-size:14px;cursor:pointer;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // القيم الافتراضية في أول مرة
+  var DEFAULT_ADMIN_USER = "admin";
+  var DEFAULT_ADMIN_PASS = "1234";
+  var DEFAULT_MEMBER_USER = "user";
+  var DEFAULT_MEMBER_PASS = "0000";
+
+  var ADMIN_USER_KEY = "elameed_admin_user";
+  var ADMIN_PASS_KEY = "elameed_admin_pass";
+  var MEMBER_USER_KEY = "elameed_member_user";
+  var MEMBER_PASS_KEY = "elameed_member_pass";
+
+  var SESSION_KEY = "elameed_auth_ok";
+  var SESSION_ROLE_KEY = "elameed_auth_role";
+
+  var lockScreen = document.getElementById("elameed-lock-screen");
+  var userInput = document.getElementById("elameed-user");
+  var passInput = document.getElementById("elameed-pass");
+  var errorBox = document.getElementById("elameed-error");
+  var loginBtn = document.getElementById("elameed-login-btn");
+
+  var floatingBtn = document.getElementById("elameed-floating-settings");
+  var modal = document.getElementById("elameed-creds-modal");
+  var oldAdminPassInput = document.getElementById("elameed-old-admin-pass");
+  var newAdminUserInput = document.getElementById("elameed-new-admin-user");
+  var newAdminPassInput = document.getElementById("elameed-new-admin-pass");
+  var newMemberUserInput = document.getElementById("elameed-new-member-user");
+  var newMemberPassInput = document.getElementById("elameed-new-member-pass");
+  var msgBox = document.getElementById("elameed-creds-msg");
+  var saveBtn = document.getElementById("elameed-save-creds-btn");
+  var cancelBtn = document.getElementById("elameed-cancel-creds-btn");
+
+  function getAdminUser() {
+    return localStorage.getItem(ADMIN_USER_KEY) || DEFAULT_ADMIN_USER;
+  }
+  function getAdminPass() {
+    return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
+  }
+  function getMemberUser() {
+    return localStorage.getItem(MEMBER_USER_KEY) || DEFAULT_MEMBER_USER;
+  }
+  function getMemberPass() {
+    return localStorage.getItem(MEMBER_PASS_KEY) || DEFAULT_MEMBER_PASS;
+  }
+
+  function unlockApp(role) {
+    if (lockScreen) lockScreen.style.display = "none";
+    if (floatingBtn) {
+      floatingBtn.style.display = role === "admin" ? "block" : "none";
+    }
+  }
+
+  if (sessionStorage.getItem(SESSION_KEY) === "1") {
+    unlockApp(sessionStorage.getItem(SESSION_ROLE_KEY) || "member");
+  }
+
+  function checkLogin() {
+    var u = (userInput.value || "").trim();
+    var p = (passInput.value || "").trim();
+
+    if (u === getAdminUser() && p === getAdminPass()) {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      sessionStorage.setItem(SESSION_ROLE_KEY, "admin");
+      errorBox.style.display = "none";
+      unlockApp("admin");
+      return;
+    }
+
+    if (u === getMemberUser() && p === getMemberPass()) {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      sessionStorage.setItem(SESSION_ROLE_KEY, "member");
+      errorBox.style.display = "none";
+      unlockApp("member");
+      return;
+    }
+
+    errorBox.style.display = "block";
+  }
+
+  loginBtn.addEventListener("click", checkLogin);
+  passInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") checkLogin();
+  });
+
+  floatingBtn.addEventListener("click", function () {
+    oldAdminPassInput.value = "";
+    newAdminUserInput.value = getAdminUser();
+    newAdminPassInput.value = getAdminPass();
+    newMemberUserInput.value = getMemberUser();
+    newMemberPassInput.value = getMemberPass();
+    msgBox.textContent = "";
+    modal.style.display = "flex";
+  });
+
+  cancelBtn.addEventListener("click", function () {
+    modal.style.display = "none";
+  });
+
+  saveBtn.addEventListener("click", function () {
+    var oldP = (oldAdminPassInput.value || "").trim();
+    var admU = (newAdminUserInput.value || "").trim();
+    var admP = (newAdminPassInput.value || "").trim();
+    var memU = (newMemberUserInput.value || "").trim();
+    var memP = (newMemberPassInput.value || "").trim();
+
+    if (oldP !== getAdminPass()) {
+      msgBox.style.color = "#dc2626";
+      msgBox.textContent = "كلمة المرور الحالية للأدمن غير صحيحة";
+      return;
+    }
+    if (!admU || !admP || !memU || !memP) {
+      msgBox.style.color = "#dc2626";
+      msgBox.textContent = "اكتبي بيانات الأدمن والمستخدم العادي كاملة";
+      return;
+    }
+
+    localStorage.setItem(ADMIN_USER_KEY, admU);
+    localStorage.setItem(ADMIN_PASS_KEY, admP);
+    localStorage.setItem(MEMBER_USER_KEY, memU);
+    localStorage.setItem(MEMBER_PASS_KEY, memP);
+
+    msgBox.style.color = "#16a34a";
+    msgBox.textContent = "تم حفظ التعديلات بنجاح";
+    setTimeout(function () {
+      modal.style.display = "none";
+    }, 900);
+  });
+})();
+</script>
+<!-- نهاية نظام الدخول وإدارة حساب الأدمن والمستخدم العادي -->
+</body>
+</html>

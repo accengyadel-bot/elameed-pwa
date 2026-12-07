@@ -1,0 +1,15 @@
+{
+  "name": "العميد — نظام إدارة المهام",
+  "short_name": "العميد",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070d19",
+  "theme_color": "#00e5ff",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
