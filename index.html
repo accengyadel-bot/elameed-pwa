@@ -6,6 +6,7 @@
   <title>العميد — نظام إدارة المهام والمراسلات</title>
   <meta name="theme-color" content="#00e5ff" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
       --bg-main: #070d19;
@@ -67,8 +68,8 @@
     }
 
     .brand-badge {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--neon-blue), var(--neon-green));
       color: #050a14;
@@ -77,6 +78,16 @@
       display: grid;
       place-items: center;
       box-shadow: 0 0 18px var(--neon-blue-glow);
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-title {
@@ -116,6 +127,13 @@
       border-color: rgba(255, 77, 109, 0.45);
     }
 
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .active-user-box {
       display: flex;
       align-items: center;
@@ -134,6 +152,132 @@
       border-radius: var(--radius-sm);
       padding: 4px 8px;
       outline: none;
+    }
+
+    .notif-bell-btn {
+      position: relative;
+      background: var(--bg-elevated);
+      color: var(--neon-blue);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 7px 11px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .notif-count-badge {
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .notif-count-badge.zero {
+      background: rgba(147, 168, 199, 0.25);
+      color: var(--text-muted);
+    }
+
+    /* Live Toast Banner */
+    #elameed-toast-banner {
+      display: none;
+      position: fixed;
+      top: 76px;
+      left: 16px;
+      right: 16px;
+      z-index: 999950;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--neon-green);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px var(--neon-green-glow);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-main);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .toast-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--neon-green);
+      margin-bottom: 2px;
+    }
+
+    .toast-body {
+      font-size: 0.84rem;
+      color: var(--text-main);
+    }
+
+    /* Notifications Drawer / Modal */
+    #elameed-notif-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999980;
+      background: rgba(7, 13, 25, 0.78);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .notif-modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .notif-modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .notif-modal-body {
+      padding: 12px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notif-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-right: 4px solid var(--neon-blue);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .notif-item.unread {
+      border-right-color: var(--neon-green);
+      background: rgba(57, 255, 20, 0.06);
     }
 
     /* Main Container */
@@ -593,7 +737,10 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">ع</div>
+      <div class="brand-badge">
+        <img id="headerLogoImg" src="logo.png" alt="لوجو العميد" onerror="this.style.display='none'; document.getElementById('headerLogoFallback').style.display='grid';" />
+        <span id="headerLogoFallback" style="display:none;width:100%;height:100%;place-items:center;">ع</span>
+      </div>
       <div>
         <div class="brand-title">العميد — نظام إدارة المهام</div>
         <div class="brand-sub">
@@ -603,11 +750,56 @@
       </div>
     </div>
 
-    <div class="active-user-box">
-      <span>المستخدم الحالي:</span>
-      <select id="activeUserSelect" onchange="changeActiveUser(this.value)"></select>
+    <div class="header-controls">
+      <button id="notifBellBtn" type="button" class="notif-bell-btn" onclick="openNotificationsModal()" title="الإشعارات المتبادلة">
+        <span>🔔</span>
+        <span>الإشعارات</span>
+        <span id="notifCountBadge" class="notif-count-badge zero">0</span>
+      </button>
+
+      <div class="active-user-box">
+        <span>المستخدم الحالي:</span>
+        <select id="activeUserSelect" onchange="changeActiveUser(this.value)"></select>
+      </div>
     </div>
   </header>
+
+  <!-- بانر تنبيه فوري عند وصول إشعار جديد -->
+  <div id="elameed-toast-banner" dir="rtl">
+    <div class="toast-row">
+      <div>
+        <div id="elameed-toast-title" class="toast-title">إشعار جديد</div>
+        <div id="elameed-toast-body" class="toast-body"></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn btn-green btn-sm" onclick="openNotificationsModal(); hideToastBanner();">عرض</button>
+        <button type="button" class="btn btn-outline-blue btn-sm" onclick="hideToastBanner()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة عرض وإدارة الإشعارات المتبادلة -->
+  <div id="elameed-notif-modal" dir="rtl">
+    <div class="notif-modal-card">
+      <div class="notif-modal-head">
+        <div style="font-weight: 800; color: var(--neon-blue); font-size: 1rem;">🔔 الإشعارات المتبادلة</div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button id="enableDeviceNotifBtn" type="button" class="btn btn-outline-green btn-sm" onclick="requestDeviceNotifications()">تفعيل إشعارات الجهاز</button>
+          <button type="button" class="btn btn-outline-blue btn-sm" onclick="markAllNotificationsRead()">تحديد الكل كمقروء</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearMyNotifications()">مسح</button>
+          <button type="button" class="btn btn-outline-blue btn-sm" onclick="closeNotificationsModal()">✕</button>
+        </div>
+      </div>
+      <div style="padding: 8px 16px; background: rgba(0,229,255,0.06); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span id="deviceNotifStatus" class="hint-text" style="margin: 0;">إشعارات المتصفح: بانتظار التفعيل</span>
+        <label style="margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-main); cursor: pointer;">
+          <input type="checkbox" id="notifSoundToggle" checked onchange="toggleNotifSound(this.checked)" />
+          <span>صوت تنبيه</span>
+        </label>
+      </div>
+      <div id="notificationsListBox" class="notif-modal-body"></div>
+    </div>
+  </div>
 
   <main class="container">
     <!-- Page 1: My Tasks -->
@@ -670,7 +862,7 @@
         <div class="grid-2">
           <div class="form-group">
             <label>عنوان المهمة / الطلب *</label>
-            <input type="text" id="taskTitle" required placeholder="مثال: مراجعة عقد عميل أو تجهيز تقرير مبيعات" />
+            <input type="text" id="taskTitle" required placeholder="مثال: مراجعة عقد عميل أو تجهيز تقرير مبيعات أو اجتماع قسم" />
           </div>
           <div class="form-group">
             <label>القسم المختص *</label>
@@ -750,7 +942,7 @@
       </div>
     </section>
 
-    <!-- Page 4: More (Staff, Departments, Backup) -->
+    <!-- Page 4: More (Staff, Departments, Backup & Admin Tools) -->
     <section id="page-more" class="page">
       <div class="section-header">
         <h2 class="section-title">الإدارة والبيانات والنسخ الاحتياطي</h2>
@@ -759,7 +951,7 @@
       <div class="sub-tabs">
         <button class="btn btn-blue btn-sm" id="tabStaffBtn" onclick="switchMoreTab('staff')">الموظفون</button>
         <button class="btn btn-outline-blue btn-sm" id="tabDeptBtn" onclick="switchMoreTab('dept')">الأقسام</button>
-        <button class="btn btn-outline-green btn-sm" id="tabBackupBtn" onclick="switchMoreTab('backup')">النسخ الاحتياطي</button>
+        <button class="btn btn-outline-green btn-sm" id="tabBackupBtn" onclick="switchMoreTab('backup')">النسخ الاحتياطي والأدوات</button>
       </div>
 
       <!-- Staff Tab -->
@@ -825,7 +1017,7 @@
         </div>
       </div>
 
-      <!-- Backup Tab -->
+      <!-- Backup & Admin Tools Tab -->
       <div id="more-backup" style="display: none;">
         <div class="card card-neon-green">
           <div style="font-weight: 700; color: var(--neon-green); margin-bottom: 8px;">تصدير واستيراد نسخة احتياطية (JSON)</div>
@@ -838,6 +1030,19 @@
               ⬆ استيراد نسخة احتياطية
               <input type="file" accept="application/json" style="display: none;" onchange="importBackup(event)" />
             </label>
+          </div>
+        </div>
+
+        <!-- أدوات الإدارة الواضحة داخل قسم المزيد (تظهر للأدمن فقط) -->
+        <div id="elameed-admin-panel-card" class="card" style="display: none;">
+          <div style="font-weight: 700; color: var(--neon-blue); margin-bottom: 6px;">🔐 إدارة حسابات الدخول والصلاحيات (للأدمن فقط)</div>
+          <p style="color: var(--text-muted); font-size: 0.86rem; margin-bottom: 12px;">
+            من هنا يمكنكِ تغيير اسم المستخدم وكلمة المرور الخاصة بحساب الأدمن أو حساب المستخدم العادي في أي وقت.
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <button id="elameed-open-creds-btn" type="button" class="btn btn-blue btn-sm">
+              تغيير اليوزر وكلمة السر (أدمن / مستخدم)
+            </button>
           </div>
         </div>
       </div>
@@ -891,8 +1096,10 @@
     const db = getFirestore(app);
 
     const USER_PREF_KEY = "el_ameed_active_user_v1";
-    const MAX_PDF_BYTES = 600 * 1024; // 600 KB limit for Firestore free tier safety
-    const MAX_DOC_BYTES = 900 * 1024; // Safety cap under Firestore 1MB limit
+    const SEEN_NOTIFS_KEY = "el_ameed_seen_notifs_v1";
+    const SOUND_PREF_KEY = "el_ameed_notif_sound_v1";
+    const MAX_PDF_BYTES = 600 * 1024;
+    const MAX_DOC_BYTES = 900 * 1024;
 
     const DEFAULT_DEPARTMENTS = [
       "المحاسبة",
@@ -944,11 +1151,50 @@
       departments: [...DEFAULT_DEPARTMENTS],
       staff: [...DEFAULT_STAFF],
       tasks: [],
-      messages: {}
+      messages: {},
+      notifications: []
     };
 
     let draftTaskAttachments = [];
     let draftChatAttachments = [];
+    let seenNotificationIds = new Set(JSON.parse(localStorage.getItem(SEEN_NOTIFS_KEY) || "[]"));
+    let notificationsBooted = false;
+    let toastTimer = null;
+
+    function saveSeenNotificationIds() {
+      const arr = Array.from(seenNotificationIds).slice(-300);
+      seenNotificationIds = new Set(arr);
+      localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify(arr));
+    }
+
+    function isSoundEnabled() {
+      const saved = localStorage.getItem(SOUND_PREF_KEY);
+      return saved === null ? true : saved === "1";
+    }
+
+    function toggleNotifSound(enabled) {
+      localStorage.setItem(SOUND_PREF_KEY, enabled ? "1" : "0");
+    }
+
+    function playNotificationTone() {
+      if (!isSoundEnabled()) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.19);
+      } catch (_) {}
+    }
 
     function setSyncBadge(status, text) {
       const badge = document.getElementById("syncStatusBadge");
@@ -958,14 +1204,258 @@
     }
 
     function getActiveUser() {
-      return state.staff.find((s) => s.id === state.activeUserId) || state.staff[0] || { id: "u1", name: "أ. إنجي", shift: "إدارة" };
+      return state.staff.find((s) => s.id === state.activeUserId) || state.staff[0] || { id: "u1", name: "أ. إنجي", dept: "السكرتارية", shift: "إدارة" };
     }
 
     function estimateObjectBytes(obj) {
       return new Blob([JSON.stringify(obj)]).size;
     }
 
-    // Client-side image compression using Canvas
+    function isNotificationForUser(notif, user) {
+      if (!user) return false;
+      if (notif.senderId && notif.senderId === user.id) return false;
+      if (notif.targetUserId && notif.targetUserId === user.id) return true;
+      if (notif.targetDept && user.dept && notif.targetDept === user.dept) return true;
+      if (notif.targetGroup === "الإدارة العامة" && user.shift === "إدارة") return true;
+      if (notif.broadcastAll === true) return true;
+      return false;
+    }
+
+    async function createMutualNotifications({ title, body, senderUser, targetUserId = "", targetDept = "", targetGroup = "", broadcastAll = false, targetPage = "tasks", targetChatGroup = "" }) {
+      const now = Date.now();
+      const timeStr = new Date(now).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+
+      const recipientIds = new Set();
+
+      if (targetUserId) {
+        recipientIds.add(targetUserId);
+      }
+
+      if (targetDept) {
+        state.staff
+          .filter((s) => s.dept === targetDept)
+          .forEach((s) => recipientIds.add(s.id));
+      }
+
+      if (targetGroup === "الإدارة العامة") {
+        state.staff
+          .filter((s) => s.shift === "إدارة")
+          .forEach((s) => recipientIds.add(s.id));
+      }
+
+      if (broadcastAll) {
+        state.staff.forEach((s) => recipientIds.add(s.id));
+      }
+
+      if (recipientIds.size === 0) {
+        state.staff
+          .filter((s) => s.shift === "إدارة")
+          .forEach((s) => recipientIds.add(s.id));
+      }
+
+      if (senderUser && senderUser.id) {
+        recipientIds.delete(senderUser.id);
+      }
+
+      const writes = [];
+      recipientIds.forEach((uid, idx) => {
+        const notifId = `n_${now}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+        const notifDoc = {
+          id: notifId,
+          recipientUserId: uid,
+          targetUserId,
+          targetDept,
+          targetGroup,
+          broadcastAll,
+          senderId: senderUser ? senderUser.id : "",
+          senderName: senderUser ? senderUser.name : "العميد",
+          title,
+          body,
+          targetPage,
+          targetChatGroup,
+          read: false,
+          createdAt: timeStr,
+          createdTs: now + idx
+        };
+        writes.push(setDoc(doc(db, "notifications", notifId), notifDoc));
+      });
+
+      if (writes.length) {
+        await Promise.all(writes);
+      }
+    }
+
+    function updateAppBadge(unreadCount) {
+      try {
+        if ("setAppBadge" in navigator) {
+          if (unreadCount > 0) {
+            navigator.setAppBadge(unreadCount).catch(() => {});
+          } else if ("clearAppBadge" in navigator) {
+            navigator.clearAppBadge().catch(() => {});
+          }
+        }
+      } catch (_) {}
+    }
+
+    function triggerSystemOrBannerAlert(notif) {
+      playNotificationTone();
+      showToastBanner(notif.title, notif.body);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(notif.title, {
+            body: notif.body,
+            icon: "logo.png",
+            tag: notif.id
+          });
+        } catch (_) {}
+      }
+    }
+
+    function showToastBanner(title, body) {
+      const banner = document.getElementById("elameed-toast-banner");
+      const tEl = document.getElementById("elameed-toast-title");
+      const bEl = document.getElementById("elameed-toast-body");
+      if (!banner || !tEl || !bEl) return;
+
+      tEl.textContent = title;
+      bEl.textContent = body;
+      banner.style.display = "block";
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.style.display = "none";
+      }, 6000);
+    }
+
+    function hideToastBanner() {
+      const banner = document.getElementById("elameed-toast-banner");
+      if (banner) banner.style.display = "none";
+    }
+
+    function updateDeviceNotifStatusLabel() {
+      const label = document.getElementById("deviceNotifStatus");
+      if (!label) return;
+      if (!("Notification" in window)) {
+        label.textContent = "إشعارات المتصفح: غير مدعومة على هذا المتصفح (التنبيهات الداخلية نشطة)";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        label.textContent = "إشعارات المتصفح: مفعّلة ✓";
+      } else if (Notification.permission === "denied") {
+        label.textContent = "إشعارات المتصفح: محظورة من إعدادات المتصفح";
+      } else {
+        label.textContent = "إشعارات المتصفح: بانتظار التفعيل";
+      }
+    }
+
+    async function requestDeviceNotifications() {
+      if (!("Notification" in window)) {
+        alert("هذا المتصفح لا يدعم إشعارات النظام الخارجية، ولكن الإشعارات الفورية داخل التطبيق والعداد تعمل بشكل كامل.");
+        updateDeviceNotifStatusLabel();
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateDeviceNotifStatusLabel();
+      if (perm === "granted") {
+        new Notification("العميد — نظام إدارة المهام", {
+          body: "تم تفعيل إشعارات العميد بنجاح!",
+          icon: "logo.png"
+        });
+      }
+    }
+
+    function renderNotificationsUI() {
+      const user = getActiveUser();
+      const myNotifs = state.notifications.filter((n) => n.recipientUserId === user.id || isNotificationForUser(n, user));
+      const unread = myNotifs.filter((n) => !n.read);
+
+      const badge = document.getElementById("notifCountBadge");
+      if (badge) {
+        badge.textContent = String(unread.length);
+        badge.classList.toggle("zero", unread.length === 0);
+      }
+
+      updateAppBadge(unread.length);
+      updateDeviceNotifStatusLabel();
+
+      const soundChk = document.getElementById("notifSoundToggle");
+      if (soundChk) soundChk.checked = isSoundEnabled();
+
+      const box = document.getElementById("notificationsListBox");
+      if (!box) return;
+
+      if (!myNotifs.length) {
+        box.innerHTML = `<div class="empty-state">لا توجد إشعارات حالياً لهذا المستخدم.</div>`;
+        return;
+      }
+
+      box.innerHTML = myNotifs
+        .map(
+          (n) => `
+          <div class="notif-item ${n.read ? "" : "unread"}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <strong style="color:${n.read ? "var(--neon-blue)" : "var(--neon-green)"};font-size:0.9rem;">${n.title}</strong>
+              <span style="font-size:0.74rem;color:var(--text-muted);">${n.createdAt || ""}</span>
+            </div>
+            <div style="font-size:0.86rem;color:var(--text-main);margin-bottom:8px;">${n.body}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-blue btn-sm" onclick="openNotificationTarget('${n.id}', '${n.targetPage || "tasks"}', '${(n.targetChatGroup || "").replace(/'/g, "\\'")}')">فتح القسم</button>
+              ${!n.read ? `<button type="button" class="btn btn-outline-green btn-sm" onclick="markSingleNotificationRead('${n.id}')">تمت القراءة</button>` : `<span class="pill pill-muted">مقروء</span>`}
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function openNotificationsModal() {
+      renderNotificationsUI();
+      const modal = document.getElementById("elameed-notif-modal");
+      if (modal) modal.style.display = "flex";
+    }
+
+    function closeNotificationsModal() {
+      const modal = document.getElementById("elameed-notif-modal");
+      if (modal) modal.style.display = "none";
+    }
+
+    async function markSingleNotificationRead(notifId) {
+      try {
+        await updateDoc(doc(db, "notifications", notifId), { read: true });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function markAllNotificationsRead() {
+      const user = getActiveUser();
+      const unread = state.notifications.filter((n) => (n.recipientUserId === user.id || isNotificationForUser(n, user)) && !n.read);
+      try {
+        await Promise.all(unread.map((n) => updateDoc(doc(db, "notifications", n.id), { read: true })));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function clearMyNotifications() {
+      const user = getActiveUser();
+      const mine = state.notifications.filter((n) => n.recipientUserId === user.id || isNotificationForUser(n, user));
+      try {
+        await Promise.all(mine.map((n) => deleteDoc(doc(db, "notifications", n.id))));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function openNotificationTarget(notifId, targetPage, targetChatGroup) {
+      await markSingleNotificationRead(notifId);
+      closeNotificationsModal();
+      if (targetChatGroup) {
+        state.activeChatGroup = targetChatGroup;
+      }
+      navigateTo(targetPage || "tasks");
+    }
+
     function compressImageFile(file, maxWidth = 900, quality = 0.65) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1042,7 +1532,6 @@
       return results;
     }
 
-    // Seed initial defaults once if Firestore is empty
     async function seedInitialDataIfEmpty() {
       try {
         const metaRef = doc(db, "settings", "general");
@@ -1075,7 +1564,6 @@
     }
 
     function startRealtimeListeners() {
-      // 1. Departments listener
       onSnapshot(
         doc(db, "settings", "general"),
         (snap) => {
@@ -1094,7 +1582,6 @@
         }
       );
 
-      // 2. Staff listener
       onSnapshot(collection(db, "staff"), (snapshot) => {
         const list = [];
         snapshot.forEach((d) => list.push(d.data()));
@@ -1109,9 +1596,9 @@
         populateTaskFormSelects();
         renderTasks();
         renderMore();
+        renderNotificationsUI();
       });
 
-      // 3. Tasks listener
       onSnapshot(collection(db, "tasks"), (snapshot) => {
         const list = [];
         snapshot.forEach((d) => list.push(d.data()));
@@ -1120,7 +1607,6 @@
         renderTasks();
       });
 
-      // 4. Messages listener
       onSnapshot(collection(db, "messages"), (snapshot) => {
         const grouped = {};
         snapshot.forEach((d) => {
@@ -1134,6 +1620,31 @@
         });
         state.messages = grouped;
         renderChats();
+      });
+
+      onSnapshot(collection(db, "notifications"), (snapshot) => {
+        const list = [];
+        snapshot.forEach((d) => list.push(d.data()));
+        list.sort((a, b) => (b.createdTs || 0) - (a.createdTs || 0));
+        state.notifications = list;
+
+        const user = getActiveUser();
+        const incomingForUser = list.filter((n) => n.recipientUserId === user.id || isNotificationForUser(n, user));
+
+        if (!notificationsBooted) {
+          incomingForUser.forEach((n) => seenNotificationIds.add(n.id));
+          saveSeenNotificationIds();
+          notificationsBooted = true;
+        } else {
+          const brandNew = incomingForUser.filter((n) => !n.read && !seenNotificationIds.has(n.id));
+          if (brandNew.length) {
+            brandNew.forEach((n) => seenNotificationIds.add(n.id));
+            saveSeenNotificationIds();
+            triggerSystemOrBannerAlert(brandNew[0]);
+          }
+        }
+
+        renderNotificationsUI();
       });
     }
 
@@ -1156,6 +1667,7 @@
       localStorage.setItem(USER_PREF_KEY, userId);
       renderChats();
       renderTasks();
+      renderNotificationsUI();
     }
 
     function populateTopAndFilterSelects() {
@@ -1182,7 +1694,7 @@
         .join("");
 
       assSel.innerHTML =
-        `<option value="">غير محدد</option>` +
+        `<option value="">غير محدد (إشعار للقسم)</option>` +
         state.staff.map((u) => `<option value="${u.id}">${u.name} — ${u.dept}</option>`).join("");
     }
 
@@ -1263,6 +1775,18 @@
 
       try {
         await setDoc(doc(db, "tasks", newTask.id), newTask);
+
+        const assignee = state.staff.find((s) => s.id === assigneeId);
+        const targetLabel = assignee ? `${assignee.name} (${dept})` : `قسم ${dept}`;
+        await createMutualNotifications({
+          title: `مهمة جديدة من ${user.name}`,
+          body: `تم إسناد "${title}" إلى ${targetLabel}${dueDate ? ` — التسليم: ${dueDate}` : ""}.`,
+          senderUser: user,
+          targetUserId: assigneeId || "",
+          targetDept: assigneeId ? "" : dept,
+          targetPage: "tasks"
+        });
+
         e.target.reset();
         draftTaskAttachments = [];
         renderDraftAttachments("taskDraftAttachments", []);
@@ -1277,8 +1801,21 @@
     }
 
     async function updateTaskStatus(taskId, newStatus) {
+      const user = getActiveUser();
+      const taskObj = state.tasks.find((t) => t.id === taskId);
       try {
         await updateDoc(doc(db, "tasks", taskId), { status: newStatus });
+        if (taskObj) {
+          const creator = state.staff.find((s) => s.name === taskObj.createdBy);
+          await createMutualNotifications({
+            title: `تحديث حالة مهمة (${newStatus})`,
+            body: `قام ${user.name} بتحديث حالة "${taskObj.title}" إلى (${newStatus}).`,
+            senderUser: user,
+            targetUserId: creator ? creator.id : "",
+            targetDept: creator ? "" : taskObj.dept,
+            targetPage: "tasks"
+          });
+        }
       } catch (err) {
         console.error(err);
         alert("تعذر تحديث حالة المهمة.");
@@ -1432,10 +1969,13 @@
       const text = input.value.trim();
       if (!text && !draftChatAttachments.length) return;
 
+      const senderUser = getActiveUser();
+      const currentGroup = state.activeChatGroup;
+
       const msgObj = {
         id: "m_" + Date.now(),
-        group: state.activeChatGroup,
-        sender: getActiveUser().name,
+        group: currentGroup,
+        sender: senderUser.name,
         text,
         time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
         createdTs: Date.now(),
@@ -1452,6 +1992,18 @@
 
       try {
         await setDoc(doc(db, "messages", msgObj.id), msgObj);
+
+        const previewText = text || (draftChatAttachments.length ? `أرفق ${draftChatAttachments.length} ملف/صورة` : "رسالة جديدة");
+        await createMutualNotifications({
+          title: `رسالة جديدة في جروب ${currentGroup}`,
+          body: `${senderUser.name}: ${previewText}`,
+          senderUser,
+          targetDept: currentGroup !== "الإدارة العامة" ? currentGroup : "",
+          targetGroup: currentGroup,
+          targetPage: "chats",
+          targetChatGroup: currentGroup
+        });
+
         input.value = "";
         draftChatAttachments = [];
         renderDraftAttachments("chatDraftAttachments", []);
@@ -1464,354 +2016,4 @@
     }
 
     function switchMoreTab(tab) {
-      document.getElementById("more-staff").style.display = tab === "staff" ? "block" : "none";
-      document.getElementById("more-dept").style.display = tab === "dept" ? "block" : "none";
-      document.getElementById("more-backup").style.display = tab === "backup" ? "block" : "none";
-
-      document.getElementById("tabStaffBtn").className = tab === "staff" ? "btn btn-blue btn-sm" : "btn btn-outline-blue btn-sm";
-      document.getElementById("tabDeptBtn").className = tab === "dept" ? "btn btn-blue btn-sm" : "btn btn-outline-blue btn-sm";
-      document.getElementById("tabBackupBtn").className = tab === "backup" ? "btn btn-green btn-sm" : "btn btn-outline-green btn-sm";
-    }
-
-    function renderMore() {
-      document.getElementById("staffDept").innerHTML = state.departments
-        .map((d) => `<option value="${d}">${d}</option>`)
-        .join("");
-
-      document.getElementById("staffTableBody").innerHTML = state.staff
-        .map(
-          (s) => `
-          <tr>
-            <td><strong>${s.name}</strong></td>
-            <td>${s.role}</td>
-            <td><span class="pill pill-blue">${s.dept}</span></td>
-            <td><span class="pill pill-green">${s.shift}</span></td>
-            <td>
-              ${state.staff.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="removeStaff('${s.id}')">حذف</button>` : "-"}
-            </td>
-          </tr>`
-        )
-        .join("");
-
-      document.getElementById("deptListChips").innerHTML = state.departments
-        .map((d) => `<span class="pill pill-blue" style="padding: 7px 12px; font-size: 0.85rem;">${d}</span>`)
-        .join("");
-    }
-
-    async function addStaffMember(e) {
-      e.preventDefault();
-      const name = document.getElementById("staffName").value.trim();
-      const role = document.getElementById("staffRole").value.trim();
-      const dept = document.getElementById("staffDept").value;
-      const shift = document.getElementById("staffShift").value;
-      if (!name || !role) return;
-
-      const member = {
-        id: "u_" + Date.now(),
-        name,
-        role,
-        dept,
-        shift
-      };
-
-      try {
-        await setDoc(doc(db, "staff", member.id), member);
-        e.target.reset();
-      } catch (err) {
-        console.error(err);
-        alert("تعذر إضافة الموظف.");
-      }
-    }
-
-    async function removeStaff(id) {
-      try {
-        await deleteDoc(doc(db, "staff", id));
-      } catch (err) {
-        console.error(err);
-        alert("تعذر حذف الموظف.");
-      }
-    }
-
-    async function addDepartment(e) {
-      e.preventDefault();
-      const input = document.getElementById("newDeptName");
-      const name = input.value.trim();
-      if (!name) return;
-
-      if (!state.departments.includes(name)) {
-        const updatedDepts = [...state.departments, name];
-        try {
-          await setDoc(doc(db, "settings", "general"), { departments: updatedDepts }, { merge: true });
-        } catch (err) {
-          console.error(err);
-          alert("تعذر إضافة القسم.");
-        }
-      }
-      input.value = "";
-    }
-
-    function exportBackup() {
-      const dataStr = JSON.stringify(state, null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `el-ameed-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importBackup(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.staff)) {
-            if (Array.isArray(parsed.departments)) {
-              await setDoc(doc(db, "settings", "general"), { departments: parsed.departments }, { merge: true });
-            }
-            for (const s of parsed.staff) {
-              await setDoc(doc(db, "staff", s.id), s);
-            }
-            for (const t of parsed.tasks) {
-              await setDoc(doc(db, "tasks", t.id), t);
-            }
-            if (parsed.messages && typeof parsed.messages === "object") {
-              for (const grp of Object.keys(parsed.messages)) {
-                for (const m of parsed.messages[grp] || []) {
-                  await setDoc(doc(db, "messages", m.id), { ...m, group: m.group || grp });
-                }
-              }
-            }
-            alert("تم استيراد النسخة الاحتياطية ومزامنتها مع السحابة بنجاح!");
-          } else {
-            alert("ملف النسخة الاحتياطية غير مطابق لنظام العميد.");
-          }
-        } catch (err) {
-          console.error(err);
-          alert("تعذر قراءة أو رفع الملف المختار.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // Expose functions globally for inline HTML handlers
-    window.navigateTo = navigateTo;
-    window.changeActiveUser = changeActiveUser;
-    window.handleTaskFileSelect = handleTaskFileSelect;
-    window.handleChatFileSelect = handleChatFileSelect;
-    window.removeDraftAtt = removeDraftAtt;
-    window.createTask = createTask;
-    window.updateTaskStatus = updateTaskStatus;
-    window.deleteTask = deleteTask;
-    window.selectChatGroup = selectChatGroup;
-    window.sendChatMessage = sendChatMessage;
-    window.switchMoreTab = switchMoreTab;
-    window.addStaffMember = addStaffMember;
-    window.removeStaff = removeStaff;
-    window.addDepartment = addDepartment;
-    window.exportBackup = exportBackup;
-    window.importBackup = importBackup;
-    window.renderTasks = renderTasks;
-
-    // Boot
-    populateTopAndFilterSelects();
-    populateTaskFormSelects();
-    renderTasks();
-    renderChats();
-    renderMore();
-
-    await seedInitialDataIfEmpty();
-    startRealtimeListeners();
-  </script>
-<!-- بداية نظام الدخول وإدارة حساب الأدمن والمستخدم العادي -->
-<div id="elameed-lock-screen" dir="rtl" style="position:fixed;inset:0;z-index:999999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Tahoma,Arial,sans-serif;">
-  <div style="background:#ffffff;width:100%;max-width:360px;padding:24px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,0.35);text-align:right;">
-    <h2 style="margin:0 0 8px;font-size:20px;color:#0f172a;">تسجيل دخول العميد</h2>
-    <p style="margin:0 0 16px;font-size:13px;color:#475569;">أدخل اسم المستخدم وكلمة المرور لفتح التطبيق</p>
-
-    <label style="display:block;font-size:13px;margin-bottom:6px;color:#1e293b;">اسم المستخدم</label>
-    <input id="elameed-user" type="text" placeholder="Username" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
-
-    <label style="display:block;font-size:13px;margin-bottom:6px;color:#1e293b;">كلمة المرور</label>
-    <input id="elameed-pass" type="password" placeholder="Password" style="width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:14px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;">
-
-    <div id="elameed-error" style="display:none;color:#dc2626;font-size:13px;margin-bottom:12px;">اسم المستخدم أو كلمة المرور غير صحيحة</div>
-
-    <button id="elameed-login-btn" type="button" style="width:100%;padding:11px;border:none;border-radius:8px;background:#0f172a;color:#ffffff;font-size:15px;cursor:pointer;">دخول</button>
-  </div>
-</div>
-
-<!-- زر عائم يظهر للأدمن فقط -->
-<button id="elameed-floating-settings" type="button" dir="rtl" style="display:none;position:fixed;bottom:16px;left:16px;z-index:999990;padding:8px 14px;border:none;border-radius:999px;background:#0f172a;color:#ffffff;font-family:Tahoma,Arial,sans-serif;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,0.25);cursor:pointer;">
-  إدارة الباسورد واليوزر
-</button>
-
-<!-- نافذة تحكم الأدمن في باسورده وباسورد ويوزر المستخدم العادي -->
-<div id="elameed-creds-modal" dir="rtl" style="display:none;position:fixed;inset:0;z-index:1000000;background:rgba(15,23,42,0.75);align-items:center;justify-content:center;padding:20px;font-family:Tahoma,Arial,sans-serif;">
-  <div style="background:#ffffff;width:100%;max-width:360px;padding:22px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,0.35);text-align:right;max-height:90vh;overflow-y:auto;">
-    <h3 style="margin:0 0 12px;font-size:18px;color:#0f172a;">إدارة بيانات الدخول (أدمن)</h3>
-
-    <label style="display:block;font-size:12px;margin-bottom:4px;color:#334155;">كلمة المرور الحالية للأدمن (للتأكيد)</label>
-    <input id="elameed-old-admin-pass" type="password" placeholder="اكتبي باسورد الأدمن الحالي" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
-
-    <div style="background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:10px;border:1px solid #e2e8f0;">
-      <div style="font-size:12px;font-weight:bold;color:#0f172a;margin-bottom:6px;">بيانات الأدمن</div>
-      <label style="display:block;font-size:12px;margin-bottom:3px;color:#334155;">يوزر الأدمن</label>
-      <input id="elameed-new-admin-user" type="text" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
-      <label style="display:block;font-size:12px;margin-bottom:3px;color:#334155;">باسورد الأدمن الجديد</label>
-      <input id="elameed-new-admin-pass" type="password" placeholder="اكتبي باسورد الأدمن الجديد" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
-    </div>
-
-    <div style="background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:12px;border:1px solid #e2e8f0;">
-      <div style="font-size:12px;font-weight:bold;color:#0f172a;margin-bottom:6px;">بيانات المستخدم العادي (يدخل كمستخدم فقط)</div>
-      <label style="display:block;font-size:12px;margin-bottom:3px;color:#334155;">يوزر المستخدم العادي</label>
-      <input id="elameed-new-member-user" type="text" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
-      <label style="display:block;font-size:12px;margin-bottom:3px;color:#334155;">باسورد المستخدم العادي</label>
-      <input id="elameed-new-member-pass" type="password" placeholder="اكتبي باسورد المستخدم العادي" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
-    </div>
-
-    <div id="elameed-creds-msg" style="font-size:12px;margin-bottom:10px;min-height:16px;"></div>
-
-    <div style="display:flex;gap:8px;">
-      <button id="elameed-save-creds-btn" type="button" style="flex:1;padding:10px;border:none;border-radius:8px;background:#0f172a;color:#ffffff;font-size:14px;cursor:pointer;">حفظ التعديلات</button>
-      <button id="elameed-cancel-creds-btn" type="button" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;color:#0f172a;font-size:14px;cursor:pointer;">إلغاء</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  // القيم الافتراضية في أول مرة
-  var DEFAULT_ADMIN_USER = "admin";
-  var DEFAULT_ADMIN_PASS = "1234";
-  var DEFAULT_MEMBER_USER = "user";
-  var DEFAULT_MEMBER_PASS = "0000";
-
-  var ADMIN_USER_KEY = "elameed_admin_user";
-  var ADMIN_PASS_KEY = "elameed_admin_pass";
-  var MEMBER_USER_KEY = "elameed_member_user";
-  var MEMBER_PASS_KEY = "elameed_member_pass";
-
-  var SESSION_KEY = "elameed_auth_ok";
-  var SESSION_ROLE_KEY = "elameed_auth_role";
-
-  var lockScreen = document.getElementById("elameed-lock-screen");
-  var userInput = document.getElementById("elameed-user");
-  var passInput = document.getElementById("elameed-pass");
-  var errorBox = document.getElementById("elameed-error");
-  var loginBtn = document.getElementById("elameed-login-btn");
-
-  var floatingBtn = document.getElementById("elameed-floating-settings");
-  var modal = document.getElementById("elameed-creds-modal");
-  var oldAdminPassInput = document.getElementById("elameed-old-admin-pass");
-  var newAdminUserInput = document.getElementById("elameed-new-admin-user");
-  var newAdminPassInput = document.getElementById("elameed-new-admin-pass");
-  var newMemberUserInput = document.getElementById("elameed-new-member-user");
-  var newMemberPassInput = document.getElementById("elameed-new-member-pass");
-  var msgBox = document.getElementById("elameed-creds-msg");
-  var saveBtn = document.getElementById("elameed-save-creds-btn");
-  var cancelBtn = document.getElementById("elameed-cancel-creds-btn");
-
-  function getAdminUser() {
-    return localStorage.getItem(ADMIN_USER_KEY) || DEFAULT_ADMIN_USER;
-  }
-  function getAdminPass() {
-    return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
-  }
-  function getMemberUser() {
-    return localStorage.getItem(MEMBER_USER_KEY) || DEFAULT_MEMBER_USER;
-  }
-  function getMemberPass() {
-    return localStorage.getItem(MEMBER_PASS_KEY) || DEFAULT_MEMBER_PASS;
-  }
-
-  function unlockApp(role) {
-    if (lockScreen) lockScreen.style.display = "none";
-    if (floatingBtn) {
-      floatingBtn.style.display = role === "admin" ? "block" : "none";
-    }
-  }
-
-  if (sessionStorage.getItem(SESSION_KEY) === "1") {
-    unlockApp(sessionStorage.getItem(SESSION_ROLE_KEY) || "member");
-  }
-
-  function checkLogin() {
-    var u = (userInput.value || "").trim();
-    var p = (passInput.value || "").trim();
-
-    if (u === getAdminUser() && p === getAdminPass()) {
-      sessionStorage.setItem(SESSION_KEY, "1");
-      sessionStorage.setItem(SESSION_ROLE_KEY, "admin");
-      errorBox.style.display = "none";
-      unlockApp("admin");
-      return;
-    }
-
-    if (u === getMemberUser() && p === getMemberPass()) {
-      sessionStorage.setItem(SESSION_KEY, "1");
-      sessionStorage.setItem(SESSION_ROLE_KEY, "member");
-      errorBox.style.display = "none";
-      unlockApp("member");
-      return;
-    }
-
-    errorBox.style.display = "block";
-  }
-
-  loginBtn.addEventListener("click", checkLogin);
-  passInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") checkLogin();
-  });
-
-  floatingBtn.addEventListener("click", function () {
-    oldAdminPassInput.value = "";
-    newAdminUserInput.value = getAdminUser();
-    newAdminPassInput.value = getAdminPass();
-    newMemberUserInput.value = getMemberUser();
-    newMemberPassInput.value = getMemberPass();
-    msgBox.textContent = "";
-    modal.style.display = "flex";
-  });
-
-  cancelBtn.addEventListener("click", function () {
-    modal.style.display = "none";
-  });
-
-  saveBtn.addEventListener("click", function () {
-    var oldP = (oldAdminPassInput.value || "").trim();
-    var admU = (newAdminUserInput.value || "").trim();
-    var admP = (newAdminPassInput.value || "").trim();
-    var memU = (newMemberUserInput.value || "").trim();
-    var memP = (newMemberPassInput.value || "").trim();
-
-    if (oldP !== getAdminPass()) {
-      msgBox.style.color = "#dc2626";
-      msgBox.textContent = "كلمة المرور الحالية للأدمن غير صحيحة";
-      return;
-    }
-    if (!admU || !admP || !memU || !memP) {
-      msgBox.style.color = "#dc2626";
-      msgBox.textContent = "اكتبي بيانات الأدمن والمستخدم العادي كاملة";
-      return;
-    }
-
-    localStorage.setItem(ADMIN_USER_KEY, admU);
-    localStorage.setItem(ADMIN_PASS_KEY, admP);
-    localStorage.setItem(MEMBER_USER_KEY, memU);
-    localStorage.setItem(MEMBER_PASS_KEY, memP);
-
-    msgBox.style.color = "#16a34a";
-    msgBox.textContent = "تم حفظ التعديلات بنجاح";
-    setTimeout(function () {
-      modal.style.display = "none";
-    }, 900);
-  });
-})();
-</script>
-<!-- نهاية نظام الدخول وإدارة حساب الأدمن والمستخدم العادي -->
-</body>
-</html>
+      document.getElementById("more-staff").styl
